@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coconut Coir BI System</title>
+    <!-- Outfit Font -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS rules to control visibility of sections in the single-page application */
+        .page-section {
+            display: none;
+        }
+        .page-section.active {
+            display: block;
+        }
+        /* Style for active view container */
+        #view-login-page {
+            display: none;
+        }
+        #view-app-layout {
+            display: none;
+        }
+        body.not-logged-in #view-login-page {
+            display: flex;
+        }
+        body.logged-in #view-app-layout {
+            display: flex;
+        }
+    </style>
+</head>
+<body class="not-logged-in">
+
+    <!-- =========================================================================
+       1. LOGIN SECTION VIEW
+       ========================================================================= -->
+    <div class="login-body" id="view-login-page" style="width: 100vw; height: 100vh;">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fa-solid fa-leaf"></i>
+                <h2>COCONUT COIR BI</h2>
+                <p>Sales Prediction & Demand Forecasting System</p>
+            </div>
+            
+            <div class="alert alert-danger" id="login-error"></div>
+            
+            <form id="login-form">
+                <div class="form-control">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                
+                <div class="form-control">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                
+                <div class="form-control">
+                    <label for="role">User Role</label>
+                    <select id="role" required>
+                        <option value="" disabled selected>Select your role</option>
+                        <option value="Admin">Admin</option>
+                        <option value="User">Standard User</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sign In
+                </button>
+            </form>
+            
+            <div style="margin-top: 25px; text-align: center; font-size: 0.75rem; color: #777;">
+                <p>Default credentials:</p>
+                <p>Admin: <b>admin</b> / <b>admin123</b></p>
+                <p>Standard User: <b>user</b> / <b>user123</b></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+       2. APPLICATION MAIN LAYOUT
+       ========================================================================= -->
+    <div class="wrapper" id="view-app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-leaf logo-icon"></i>
+                <h2>COIR FORECAST</h2>
+                <span>BI & Sales Prediction</span>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li id="menu-dashboard">
+                    <a href="/dashboard" class="nav-link" data-route="dashboard">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li id="menu-products">
+                    <a href="/products" class="nav-link" data-route="products">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span>Products</span>
+                    </a>
+                </li>
+                <li id="menu-sales">
+                    <a href="/sales" class="nav-link" data-route="sales">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>Sales Ledger</span>
+                    </a>
+                </li>
+                <li id="menu-analysis">
+                    <a href="/analysis" class="nav-link" data-route="analysis">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Sales Analysis</span>
+                    </a>
+                </li>
+                <li id="menu-prediction">
+                    <a href="/prediction" class="nav-link" data-route="prediction">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>ML Predictions</span>
+                    </a>
+                </li>
+                <li id="menu-demand">
+                    <a href="/demand" class="nav-link" data-route="demand">
+                        <i class="fa-solid fa-arrow-trend-up"></i>
+                        <span>Demand Forecast</span>
+                    </a>
+                </li>
+                <li id="menu-model-analytics">
+                    <a href="/model-analytics" class="nav-link" data-route="model-analytics">
+                        <i class="fa-solid fa-square-poll-vertical"></i>
+                        <span>Model Analytics</span>
+                    </a>
+                </li>
+                <li id="menu-reports">
+                    <a href="/reports" class="nav-link" data-route="reports">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>Report Center</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar" id="avatar-letter">U</div>
+                    <div class="user-details">
+                        <h4 id="session-username">Loading...</h4>
+                        <p id="session-role">Role</p>
+                    </div>
+                </div>
+                <button class="btn-logout" id="logout-btn">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Content -->
+        <main class="main-content">
+            <header>
+                <div class="page-title">
+                    <button class="menu-toggle" id="menu-toggle-btn" aria-label="Toggle navigation">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1 id="page-heading">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="date-display" id="current-date">July 8, 2026</div>
+                    <div class="currency-selector" style="margin-left: 10px;">
+                        <select id="currency-select" class="currency-select" aria-label="Select Currency">
+                            <option value="USD">USD ($)</option>
+                            <option value="INR">INR (₹)</option>
+                        </select>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="container">
+                
+                <!-- =========================================================================
+                   A. DASHBOARD SECTION
+                   ========================================================================= -->
+                <div id="section-dashboard" class="page-section">
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-info">
+                                <h3>Total Sales Quantity</h3>
+                                <div class="value" id="kpi-total-sales">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-cubes"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card accent">
+                            <div class="kpi-info">
+                                <h3>Total Revenue</h3>
+                                <div class="value" id="kpi-total-revenue">$0.00</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card secondary">
+                            <div class="kpi-info">
+                                <h3>Next-Month Predicted Sales</h3>
+                                <div class="value" id="kpi-predicted-sales">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card accent">
+                            <div class="kpi-info">
+                                <h3>High Demand Items</h3>
+                                <div class="value" id="kpi-high-demand">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-fire-flame-simple"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Filters Row -->
+                    <div class="card" style="margin-bottom: 24px;">
+                        <div class="form-row">
+                            <div class="form-control" style="margin-bottom: 0; flex: 2;">
+                                <label for="filter-product">Filter by Product</label>
+                                <select id="filter-product">
+                                    <option value="">All Products</option>
+                                </select>
+                            </div>
+                            <div class="form-control" style="margin-bottom: 0;">
+                                <label for="filter-month">Filter by Month</label>
+                                <select id="filter-month">
+                                    <option value="">All Months</option>
+                                    <option value="01">January</option>
+                                    <option value="02">February</option>
+                                    <option value="03">March</option>
+                                    <option value="04">April</option>
+                                    <option value="05">May</option>
+                                    <option value="06">June</option>
+                                    <option value="07">July</option>
+                                    <option value="08">August</option>
+                                    <option value="09">September</option>
+                                    <option value="10">October</option>
+                                    <option value="11">November</option>
+                                    <option value="12">December</option>
+                                </select>
+                            </div>
+                            <div class="form-control" style="margin-bottom: 0;">
+                                <label for="filter-year">Filter by Year</label>
+                                <select id="filter-year">
+                                    <option value="">All Years</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2026">2026</option>
+                                </select>
+                            </div>
+                            <div class="form-control" style="margin-bottom: 0; display: flex; align-items: flex-end;">
+                                <button class="btn btn-primary" id="btn-apply-filters" style="width: 100%; height: 42px;">
+                                    <i class="fa-solid fa-filter"></i> Apply Filters
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Model Performance Metrics KPIs Section -->
+                    <div class="card-header" style="margin-top: 30px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; border-bottom: none; padding-bottom: 0;">
+                        <i class="fa-solid fa-square-poll-vertical" style="color: var(--primary-color); font-size: 1.4rem;"></i>
+                        <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--primary-color); margin: 0;">Model Performance Metrics</h2>
+                    </div>
+                    <div class="kpi-grid" style="margin-bottom: 30px;">
+                        <div class="kpi-card" title="Prediction Accuracy: R² × 100">
+                            <div class="kpi-info">
+                                <h3>Prediction Accuracy</h3>
+                                <div class="value" id="kpi-ml-accuracy">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card accent" title="R² Score: Model fit quality">
+                            <div class="kpi-info">
+                                <h3>R² Score</h3>
+                                <div class="value" id="kpi-ml-r2">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card secondary" title="MAE: Average prediction error">
+                            <div class="kpi-info">
+                                <h3>MAE</h3>
+                                <div class="value" id="kpi-ml-mae">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card accent" title="RMSE: Root mean squared error">
+                            <div class="kpi-info">
+                                <h3>RMSE</h3>
+                                <div class="value" id="kpi-ml-rmse">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-square-root-variable"></i>
+                            </div>
+                        </div>
+                        <div class="kpi-card" title="MAPE: Percentage prediction error">
+                            <div class="kpi-info">
+                                <h3>MAPE</h3>
+                                <div class="value" id="kpi-ml-mape">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-percent"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts Grid -->
+                    <div class="dashboard-grid">
+                        <div class="card grid-span-2">
+                            <div class="card-header">
+                                <h2>Actual Sales vs ML Predicted Sales (Next Month)</h2>
+                            </div>
+                            <div style="height: 350px; position: relative;">
+                                <canvas id="actualVsPredictedChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Monthly Sales Quantity Trend</h2>
+                            </div>
+                            <div style="height: 280px; position: relative;">
+                                <canvas id="monthlySalesChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Monthly Revenue Generation Trend</h2>
+                            </div>
+                            <div style="height: 280px; position: relative;">
+                                <canvas id="revenueTrendChart"></canvas>
+                            </div>
+                        </div>
+                    
+                        <!-- Model Performance Dedicated Summary Section -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Model Performance</h2>
+                            </div>
+                            <div style="padding: 10px 0; display: flex; flex-direction: column; gap: 14px;">
+                                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;">
+                                    <span style="font-weight: 600; color: var(--text-color); display: flex; align-items: center; gap: 8px;" title="Prediction Accuracy: R² × 100">
+                                        <i class="fa-solid fa-bullseye" style="color: var(--success-color);"></i> Prediction Accuracy:
+                                    </span>
+                                    <span id="txt-ml-accuracy" style="font-weight: 700; color: var(--success-color);">-</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;">
+                                    <span style="font-weight: 600; color: var(--text-color); display: flex; align-items: center; gap: 8px;" title="R² Score: Model fit quality">
+                                        <i class="fa-solid fa-chart-line" style="color: var(--primary-color);"></i> R² Score:
+                                    </span>
+                                    <span id="txt-ml-r2" style="font-weight: 700; color: var(--primary-color);">-</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;">
+                                    <span style="font-weight: 600; color: var(--text-color); display: flex; align-items: center; gap: 8px;" title="MAE: Average prediction error">
+                                        <i class="fa-solid fa-calculator" style="color: var(--accent-color);"></i> MAE:
+                                    </span>
+                                    <span id="txt-ml-mae" style="font-weight: 700; color: var(--accent-color);">-</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-color); padding-bottom: 8px;">
+                                    <span style="font-weight: 600; color: var(--text-color); display: flex; align-items: center; gap: 8px;" title="RMSE: Root mean squared error">
+                                        <i class="fa-solid fa-square-root-variable" style="color: var(--warning-color);"></i> RMSE:
+                                    </span>
+                                    <span id="txt-ml-rmse" style="font-weight: 700; color: var(--warning-color);">-</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="font-weight: 600; color: var(--text-color); display: flex; align-items: center; gap: 8px;" title="MAPE: Percentage prediction error">
+                                        <i class="fa-solid fa-percent" style="color: #8B5AFC;"></i> MAPE:
+                                    </span>
+                                    <span id="txt-ml-mape" style="font-weight: 700; color: #8B5AFC;">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    
+                        <!-- Prediction Metrics Chart -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Prediction Metrics</h2>
+                            </div>
+                            <div style="height: 280px; position: relative;">
+                                <canvas id="predictionMetricsChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================================
+                   B. PRODUCTS CRUD SECTION
+                   ========================================================================= -->
+                <div id="section-products" class="page-section">
+                    <div class="alert alert-success" id="alert-product"></div>
+                    
+                    <!-- Action Bar -->
+                    <div class="card" style="margin-bottom: 24px;">
+                        <div class="form-row">
+                            <div class="form-control" style="margin-bottom: 0; flex: 2;">
+                                <label for="search-product">Search Products</label>
+                                <input type="text" id="search-product" placeholder="Type product name to search...">
+                            </div>
+                            
+                            <div class="form-control" style="margin-bottom: 0;">
+                                <label for="filter-category">Category</label>
+                                <select id="filter-category">
+                                    <option value="">All Categories</option>
+                                    <option value="Mats & Flooring Products">Mats & Flooring Products</option>
+                                    <option value="Agricultural & Horticultural Products">Agricultural & Horticultural Products</option>
+                                    <option value="Industrial & Fibre Products">Industrial & Fibre Products</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-control" style="margin-bottom: 0; display: flex; align-items: flex-end;">
+                                <button class="btn btn-primary" id="btn-search-prod" style="width: 100%; height: 42px;">
+                                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                                </button>
+                            </div>
+                            
+                            <!-- Only visible to Admins -->
+                            <div class="form-control admin-only" style="margin-bottom: 0; display: flex; align-items: flex-end; display: none;">
+                                <button class="btn btn-accent" id="btn-add-product" style="width: 100%; height: 42px;">
+                                    <i class="fa-solid fa-plus"></i> Add Product
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Product Records</h2>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product ID</th>
+                                        <th>Product Name</th>
+                                        <th>Category</th>
+                                        <th>Unit Price</th>
+                                        <th class="admin-only" style="display: none; text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="product-table-body">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Add/Edit Product Modal -->
+                    <div class="modal" id="product-modal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="modal-title">Add New Product</h3>
+                                <button class="modal-close" id="product-modal-close-btn">&times;</button>
+                            </div>
+                            <form id="product-form">
+                                <input type="hidden" id="product-id">
+                                
+                                <div class="form-control">
+                                    <label for="prod-name">Product Name</label>
+                                    <input type="text" id="prod-name" placeholder="e.g., Coir Door Mat" required>
+                                </div>
+                                
+                                <div class="form-control">
+                                    <label for="prod-category">Category</label>
+                                    <select id="prod-category" required>
+                                        <option value="" disabled selected>Select category</option>
+                                        <option value="Mats & Flooring Products">Mats & Flooring Products</option>
+                                        <option value="Agricultural & Horticultural Products">Agricultural & Horticultural Products</option>
+                                        <option value="Industrial & Fibre Products">Industrial & Fibre Products</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-control">
+                                    <label for="prod-price">Price ($)</label>
+                                    <input type="number" id="prod-price" step="0.01" min="0.01" placeholder="e.g., 12.50" required>
+                                </div>
+                                
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" id="btn-cancel-prod">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Save Product</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================================
+                   C. SALES LEDGER CRUD SECTION
+                   ========================================================================= -->
+                <div id="section-sales" class="page-section">
+                    <div class="alert alert-success" id="alert-sales"></div>
+                    
+                    <!-- Filter Bar -->
+                    <div class="card" style="margin-bottom: 24px;">
+                        <div class="form-row">
+                            <div class="form-control" style="margin-bottom: 0;">
+                                <label for="filter-sales-product">Filter by Product</label>
+                                <select id="filter-sales-product">
+                                    <option value="">All Products</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-control" style="margin-bottom: 0;">
+                                <label for="filter-sales-start">Start Date</label>
+                                <input type="date" id="filter-sales-start">
+                            </div>
+                            
+                            <div class="form-control" style="margin-bottom: 0;">
+                                <label for="filter-sales-end">End Date</label>
+                                <input type="date" id="filter-sales-end">
+                            </div>
+                            
+                            <div class="form-control" style="margin-bottom: 0; display: flex; align-items: flex-end; gap: 8px;">
+                                <button class="btn btn-primary" id="btn-filter-sales" style="flex: 1; height: 42px;">
+                                    <i class="fa-solid fa-filter"></i> Filter
+                                </button>
+                                <button class="btn btn-accent" id="btn-add-sale" style="flex: 1; height: 42px;">
+                                    <i class="fa-solid fa-plus"></i> Record Sale
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ledger Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Sales Transaction Log</h2>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Sale ID</th>
+                                        <th>Date</th>
+                                        <th>Product Name</th>
+                                        <th>Quantity</th>
+                                        <th>Unit Price</th>
+                                        <th>Total Revenue</th>
+                                        <th style="text-align: right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sales-table-body">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Add/Edit Sales Modal -->
+                    <div class="modal" id="sales-modal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3 id="sales-modal-title">Record New Sale</h3>
+                                <button class="modal-close" id="sales-modal-close-btn">&times;</button>
+                            </div>
+                            <form id="sales-form">
+                                <input type="hidden" id="sale-id">
+                                
+                                <div class="form-control">
+                                    <label for="sale-date">Date of Sale</label>
+                                    <input type="date" id="sale-date" required>
+                                </div>
+                                
+                                <div class="form-control">
+                                    <label for="sale-product-select">Product</label>
+                                    <select id="sale-product-select" required>
+                                        <option value="" disabled selected>Choose product</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-control">
+                                        <label for="sale-unit-price">Unit Price ($)</label>
+                                        <input type="text" id="sale-unit-price" value="0.00" disabled style="background-color: #EDF2F7; cursor: not-allowed;">
+                                    </div>
+                                    
+                                    <div class="form-control">
+                                        <label for="sale-qty">Quantity Sold</label>
+                                        <input type="number" id="sale-qty" min="1" placeholder="e.g. 50" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-control">
+                                    <label for="sale-revenue">Calculated Revenue ($)</label>
+                                    <input type="text" id="sale-revenue" value="0.00" disabled style="background-color: #EDF2F7; cursor: not-allowed; font-weight: 700; color: var(--primary-color);">
+                                </div>
+                                
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" id="btn-cancel-sale">Cancel</button>
+                                    <button type="submit" class="btn btn-primary">Save Transaction</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================================
+                   D. SALES PERFORMANCE ANALYSIS SECTION
+                   ========================================================================= -->
+                <div id="section-analysis" class="page-section">
+                    <div class="dashboard-grid">
+                        <div class="card grid-span-2">
+                            <div class="card-header">
+                                <h2>Chronological Sales Trend (Monthly Quantity & Revenue)</h2>
+                            </div>
+                            <div style="height: 350px; position: relative;">
+                                <canvas id="analysisTrendChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Product-wise Performance Share (Revenue $)</h2>
+                            </div>
+                            <div style="height: 300px; position: relative;">
+                                <canvas id="productPerfChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Category-wise Share (Quantity Sold)</h2>
+                            </div>
+                            <div style="height: 300px; position: relative;">
+                                <canvas id="categoryPerfChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Product Sales Summary Table</h2>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Total Qty Sold</th>
+                                        <th>Average Price</th>
+                                        <th>Total Revenue Generated</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="analysis-table-body">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================================
+                   E. ML PREDICTIONS SECTION
+                   ========================================================================= -->
+                <div id="section-prediction" class="page-section">
+                    <div class="alert alert-success" id="alert-prediction"></div>
+                    
+                    <!-- ML Training Card -->
+                    <div class="card" style="margin-bottom: 24px; text-align: center; padding: 40px 24px;">
+                        <div style="max-width: 600px; margin: 0 auto;">
+                            <i class="fa-solid fa-brain" style="font-size: 3.5rem; color: var(--accent-color); margin-bottom: 20px;"></i>
+                            <h2 style="color: var(--primary-color); margin-bottom: 10px;">Linear Regression Engine</h2>
+                            <p style="color: var(--text-light); margin-bottom: 25px; font-size: 0.95rem;">
+                                Train the Scikit-Learn machine learning model on historical sales data to predict next month's sales volumes for all products. The engine converts dates to ordinals and fits linear trends per product.
+                            </p>
+                            <button class="btn btn-accent btn-lg" id="btn-run-prediction" style="padding: 12px 30px; font-size: 1rem; border-radius: 30px; box-shadow: 0 4px 15px rgba(139, 90, 43, 0.3);">
+                                <i class="fa-solid fa-gears"></i> Run Predictive Training
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading State -->
+                    <div class="card" id="loader-card" style="display: none;">
+                        <div class="loader-container">
+                            <span class="loader"></span>
+                            <h3 style="color: var(--primary-color);">Training Scikit-Learn Models...</h3>
+                            <p style="color: var(--text-light); font-size: 0.85rem;">Processing historical sales aggregates and calculating regression slopes.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Prediction Output Grid -->
+                    <div id="prediction-output-section" style="display: none;">
+                        <div class="dashboard-grid">
+                            <!-- Chart -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2>Actual (Recent 30 Days) vs Predicted Sales Volume</h2>
+                                </div>
+                                <div style="height: 350px; position: relative;">
+                                    <canvas id="predictionComparisonChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <!-- Table -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h2>Predicted Product Sales Ledger</h2>
+                                </div>
+                                <div class="table-responsive">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Product Name</th>
+                                                <th>Target Month</th>
+                                                <th>Predicted Sales Qty</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="prediction-table-body">
+                                            <!-- Dynamically populated -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================================
+                   F. DEMAND FORECAST SECTION
+                   ========================================================================= -->
+                <div id="section-demand" class="page-section">
+                    <!-- Threshold Legend Cards -->
+                    <div class="kpi-grid" style="margin-bottom: 24px;">
+                        <div class="kpi-card accent" style="border-left: 5px solid var(--accent-color);">
+                            <div class="kpi-info">
+                                <h3>High Demand Threshold</h3>
+                                <div class="value" style="font-size: 1.5rem; color: var(--accent-color);">&gt; 2,000 units</div>
+                                <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 5px;">Requires urgent production planning & high stock levels.</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card secondary" style="border-left: 5px solid var(--secondary-color);">
+                            <div class="kpi-info">
+                                <h3>Medium Demand Threshold</h3>
+                                <div class="value" style="font-size: 1.5rem; color: var(--secondary-color);">1,000 – 2,000 units</div>
+                                <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 5px;">Requires standard replenishment schedules.</p>
+                            </div>
+                        </div>
+                        <div class="kpi-card" style="border-left: 5px solid var(--text-light);">
+                            <div class="kpi-info">
+                                <h3>Low Demand Threshold</h3>
+                                <div class="value" style="font-size: 1.5rem; color: var(--text-color);">&lt; 1,000 units</div>
+                                <p style="font-size: 0.8rem; color: var(--text-light); margin-top: 5px;">Requires minimal storage allocation to save holding costs.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <!-- Demand Charts -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Product Demand Rankings</h2>
+                            </div>
+                            <div style="height: 320px; position: relative;">
+                                <canvas id="demandRankChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Demand Segment Distribution</h2>
+                            </div>
+                            <div style="height: 320px; position: relative;">
+                                <canvas id="demandDistributionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Demand Data Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Demand Forecasting Classification Table</h2>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Forecasted Quantity</th>
+                                        <th>Classified Demand Level</th>
+                                        <th>Recommended Stock Decision</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="demand-table-body">
+                                    <!-- Dynamically populated -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================================
+                   G. MODEL PERFORMANCE ANALYTICS SECTION
+                   ========================================================================= -->
+                <div id="section-model-analytics" class="page-section">
+                    <div class="alert alert-success" id="alert-analytics" style="display: none;"></div>
+                    
+                    <!-- Linear Regression Summary Box -->
+                    <div class="card" style="margin-bottom: 24px;">
+                        <div style="display: flex; gap: 24px; align-items: center;" class="model-summary-box">
+                            <div style="font-size: 3rem; color: var(--primary-color);">
+                                <i class="fa-solid fa-brain"></i>
+                            </div>
+                            <div>
+                                <h2 style="color: var(--primary-color); margin-bottom: 8px;">Linear Regression Analytics Summary</h2>
+                                <p style="color: var(--text-light); font-size: 0.95rem;">
+                                    The Coconut Coir Sales Prediction Engine uses a <b>Scikit-Learn Linear Regression</b> model fit on monthly aggregated historical sales quantity. The model converts calendar dates to numerical ordinals to perform Ordinary Least Squares (OLS) regression \(y = mx + c\) for each product. The resulting line is extrapolated to project next month's sales volume, and performance metrics are calculated in-sample to assess model fit.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- KPI Metrics Row -->
+                    <div class="kpi-grid" style="margin-bottom: 24px;">
+                        <div class="kpi-card" title="Prediction Accuracy: R² × 100">
+                            <div class="kpi-info">
+                                <h3>Prediction Accuracy</h3>
+                                <div class="value" id="kpi-ml-accuracy-details">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card accent" title="R² Score: Model fit quality">
+                            <div class="kpi-info">
+                                <h3>R² Score</h3>
+                                <div class="value" id="kpi-ml-r2-details">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card secondary" title="MAE: Average prediction error in units">
+                            <div class="kpi-info">
+                                <h3>MAE</h3>
+                                <div class="value" id="kpi-ml-mae-details">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card accent" title="RMSE: Root mean squared error">
+                            <div class="kpi-info">
+                                <h3>RMSE</h3>
+                                <div class="value" id="kpi-ml-rmse-details">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-square-root-variable"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="kpi-card" title="MAPE: Average percentage prediction error">
+                            <div class="kpi-info">
+                                <h3>MAPE</h3>
+                                <div class="value" id="kpi-ml-mape-details">-</div>
+                            </div>
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-percent"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts Row -->
+                    <div class="dashboard-grid" style="margin-bottom: 24px;">
+                        <!-- Actual vs Predicted Chart (Renamed to analyticsComparisonChart to avoid conflict) -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Actual vs Predicted Sales Volume</h2>
+                            </div>
+                            <div style="height: 300px; position: relative;">
+                                <canvas id="analyticsComparisonChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <!-- Accuracy Visualization Gauge -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Model Fit Quality (Average R² Gauge)</h2>
+                            </div>
+                            <div class="accuracy-gauge-wrap" style="height: 250px; position: relative; margin-top: 15px;">
+                                <div style="height: 200px; width: 100%;">
+                                    <canvas id="accuracyGaugeChart"></canvas>
+                                </div>
+                                <div class="accuracy-gauge-label" id="gauge-percent-label">-%</div>
+                                <div class="accuracy-gauge-sub">Accuracy rating</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Metrics Table -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Detailed Product Performance Ledger</h2>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>Target Month</th>
+                                        <th>Predicted Sales</th>
+                                        <th title="R² × 100">Accuracy (%)</th>
+                                        <th title="R² Score: Model fit quality">R² Score</th>
+                                        <th title="MAE: Average absolute error">MAE</th>
+                                        <th title="RMSE: Root mean squared error">RMSE</th>
+                                        <th title="MAPE: Mean absolute percentage error">MAPE</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="metrics-table-body">
+                                    <tr><td colspan="8" style="text-align: center; color: var(--text-light);">Loading performance metrics ledger...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- =========================================================================
+                   H. REPORT EXPORT CENTER SECTION
+                   ========================================================================= -->
+                <div id="section-reports" class="page-section">
+                    <div class="card" style="padding: 40px 24px; text-align: center; margin-bottom: 24px;">
+                        <div style="max-width: 600px; margin: 0 auto;">
+                            <i class="fa-solid fa-file-invoice-dollar" style="font-size: 3.5rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+                            <h2 style="color: var(--primary-color); margin-bottom: 10px;">Executive Business Intelligence Reports</h2>
+                            <p style="color: var(--text-light); margin-bottom: 30px; font-size: 0.95rem;">
+                                Export complete transaction logs, sales summaries, and machine learning demand projections in print-ready PDF format or spreadsheet-ready Excel formats.
+                            </p>
+                            
+                            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                                <a href="/api/report/pdf" id="pdf-report-btn" class="btn btn-primary" style="padding: 14px 28px; font-size: 1rem; border-radius: 30px; box-shadow: 0 4px 15px rgba(11, 60, 93, 0.2);">
+                                    <i class="fa-solid fa-file-pdf"></i> Download PDF Report
+                                </a>
+                                <a href="/api/report/excel" id="excel-report-btn" class="btn btn-accent" style="padding: 14px 28px; font-size: 1rem; border-radius: 30px; box-shadow: 0 4px 15px rgba(139, 90, 43, 0.2);">
+                                    <i class="fa-solid fa-file-excel"></i> Download Excel Ledger
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Export File Structure Overview</h2>
+                        </div>
+                        
+                        <div class="dashboard-grid">
+                            <div class="card" style="box-shadow: none; border-color: var(--border-color); margin-bottom: 0;">
+                                <h3 style="color: var(--primary-color); display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                    <i class="fa-solid fa-file-pdf" style="color: #E74C3C;"></i> PDF Report Contents
+                                </h3>
+                                <ul style="padding-left: 20px; font-size: 0.9rem; color: var(--text-color); display: flex; flex-direction: column; gap: 6px;">
+                                    <li><b>Executive Summary:</b> High-level KPI values of total volumes, revenues, and top product.</li>
+                                    <li><b>ML Projections:</b> Table outlining next month's predicted quantities and demand categorizations.</li>
+                                    <li><b>Inventory Summary:</b> Total product volumes, categories, and relative performance ranking.</li>
+                                    <li><b>Corporate Theme Layout:</b> Rendered with blue corporate margins, bold titles, and alternating table backgrounds.</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="card" style="box-shadow: none; border-color: var(--border-color); margin-bottom: 0;">
+                                <h3 style="color: var(--primary-color); display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+                                    <i class="fa-solid fa-file-excel" style="color: #2ECC71;"></i> Excel Workbook Contents
+                                </h3>
+                                <ul style="padding-left: 20px; font-size: 0.9rem; color: var(--text-color); display: flex; flex-direction: column; gap: 6px;">
+                                    <li><b>Sheet 1 (Dashboard Summary):</b> Overview of business statistics with bold formatting.</li>
+                                    <li><b>Sheet 2 (Predictions & Forecast):</b> Linear Regression outputs, next-month forecast volumes, and colorized demand badges.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Inject initial route path set by Flask render -->
+    <script>
+        window.INITIAL_ROUTE = "{{ active_route | default('dashboard') }}";
+        window.IS_LOGGED_IN = {{ 'true' if session.get('user') else 'false' }};
+    </script>
+
+    <!-- Unified Script -->
+    <script src="/static/js/script.js"></script>
+</body>
+</html>
